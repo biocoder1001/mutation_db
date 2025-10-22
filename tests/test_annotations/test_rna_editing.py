@@ -25,7 +25,7 @@ class TestAddEdits:
    def test_adds_edits_column(self, sample_vcf_data, temp_edits_file, mocker):
         mocker.patch('mutation_db.annotations.rna_editing.read_edits',
                      return_value={'chr1': {100: 1, 200: 1}})
-        mocker.patch('mutation_db.core.vcf_parser.loading_artifacts_from_collection',
+        mocker.patch('mutation_db.annotations.ontology.loading_artifacts_from_collection',
                      return_value=([sample_vcf_data], [mocker.Mock()]))
         result = add_edits()
         assert len(result) > 0
@@ -36,13 +36,9 @@ class TestAddEdits:
             'pos': [100, 300]
         })
         edits = read_edits(str(temp_edits_file))
-
-        # Act
         df['edits'] = df.apply(
             lambda row: row['chrom'] in edits and row['pos'] in edits[row['chrom']],
             axis=1
         )
-
-        # Assert
         assert df.iloc[0]['edits'] == True  # chr1:100 is an edit
         assert df.iloc[1]['edits'] == False  # chr2:300 is not
